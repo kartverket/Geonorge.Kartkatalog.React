@@ -1,4 +1,5 @@
 name: ImageBuild
+run-name: "${{ github.ref_name }} - basepath: ${{ inputs.base_path || '/' }}"
 
 on:
   push:
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       base_path:
-        description: 'Base path, f.eks. "/old". Tom = repo-variabel BASE_PATH eller "/"'
+        description: 'Base path, f.eks. "/old". Tom = "/"'
         required: false
         default: ""
         type: string
@@ -23,7 +24,7 @@ env:
   NAME: kartverket/geonorge-kartkatalog-frontend
   ENV_SUFFIX: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
   DEPLOY_PATH: ${{ github.ref_name == 'main' && 'env/atkv3-prod/geonorge-kartkatalog/old-kartkatalog-frontend-version' || 'env/atkv3-dev/geonorge-kartkatalog/old-kartkatalog-frontend-version' }}
-  # Prioritet: manuell input -> repo/org-variabel BASE_PATH -> "/"
+  # Prioritet: manuell input -> "/"
   BASE_PATH: ${{ inputs.base_path || '/' }}
 
 jobs:
