@@ -8,6 +8,12 @@ on:
     paths-ignore:
       - ".github/agents/**"
   workflow_dispatch:
+    inputs:
+      base_path:
+        description: 'Base path, f.eks. "/old". Tom = repo-variabel BASE_PATH eller "/"'
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -17,9 +23,8 @@ env:
   NAME: kartverket/geonorge-kartkatalog-frontend
   ENV_SUFFIX: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
   DEPLOY_PATH: ${{ github.ref_name == 'main' && 'env/atkv3-prod/geonorge-kartkatalog/old-kartkatalog-frontend-version' || 'env/atkv3-dev/geonorge-kartkatalog/old-kartkatalog-frontend-version' }}
-  # Setter base path. Dersom denne ikke finnes blir basepath "/"
-  # Gyldige verdier er "/" eller "/old"
-  BASE_PATH: /
+  # Prioritet: manuell input -> repo/org-variabel BASE_PATH -> "/"
+  BASE_PATH: ${{ inputs.base_path || '/' }}
 
 jobs:
   test:
