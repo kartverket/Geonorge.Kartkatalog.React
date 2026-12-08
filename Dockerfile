@@ -15,7 +15,8 @@ RUN yarn build
 FROM nginx/nginx-unprivileged:1.31.9-alpine3.24 AS runtime
 USER root
 # Henter sikkerhetsfikser i Alpine-pakkene (busybox, openssl, libxml2) som basen mangler
-RUN apk upgrade --no-cache && apk add --no-cache gettextCOPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN apk upgrade --no-cache && apk add --no-cache gettext
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 COPY --from=build /app/dist /usr/share/nginx/html
 RUN chmod +x /docker-entrypoint.sh
