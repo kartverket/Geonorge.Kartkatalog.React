@@ -36,6 +36,7 @@ import Metadata from "@/components/routes/Metadata";
 // Stylesheets
 import "@/scss/styles.scss";
 import { getEnvironment as getRuntimeEnvironment } from "@/utils/runtimeConfig";
+import { basePath } from "@/helpers/UrlHelpers";
 import "@/scss/theme.scss";
 
 const initialState = {};
@@ -284,7 +285,7 @@ const App = () => {
             element: <NotFound />,
             path: "*"
         }
-    ]);
+    ], { basename: basePath || "/" });
 
     if (userManager && store && userManagerIsLoaded && storeIsLoaded && router) {
         return (
