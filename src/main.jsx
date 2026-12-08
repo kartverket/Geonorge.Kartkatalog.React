@@ -9,11 +9,17 @@ import { ConsentProvider } from "@/utils/consentContext";
 import App from "@/App.jsx";
 
 // Helpers
-import { convertSearchParams, convertPath, getAppPathname } from "@/helpers/UrlHelpers";
+import { convertSearchParams, convertPath, getAppPathname, basePath } from "@/helpers/UrlHelpers";
+import { configure as configureWebComponents } from "@kartverket/geonorge-web-components";
 
 // Stylesheets
 import "@/index.css";
 import "@kartverket/geonorge-web-components/index.css";
+
+// Web components default to https://kartkatalog.<env>.geonorge.no without base path
+if (basePath) {
+    configureWebComponents({ kartkatalogUrl: window.location.origin + basePath });
+}
 
 var pathName = getAppPathname();
 
