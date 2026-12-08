@@ -16,6 +16,7 @@ import { MainNavigation } from "@kartverket/geonorge-web-components/MainNavigati
 import '@kartverket/geonorge-web-components/index.css';
 import Cookies from 'js-cookie';
 import { getEnvironment } from "@/utils/runtimeConfig";
+import { getAppPathname } from "@/helpers/UrlHelpers";
 
 const MainNavigationContainer = ({ userManager, layoutLoaderData }) => {
     const navigate = useNavigate();
@@ -47,7 +48,7 @@ const MainNavigationContainer = ({ userManager, layoutLoaderData }) => {
             const view = new URLSearchParams(window.location.search).get("view");
             const viewParam = view ? `&view=${view}` : "";
             if (isLoggedIn) {
-                location.href = `/${selectedType}?text=${searchString}${viewParam}`;
+                location.href = `${import.meta.env.BASE_URL}${selectedType}?text=${searchString}${viewParam}`;
             }
             else{
                 navigate(`/${selectedType}?text=${searchString}${viewParam}`);
@@ -112,11 +113,11 @@ const MainNavigationContainer = ({ userManager, layoutLoaderData }) => {
 
 
         if(loggedInCookie === "true" && !isLoggedIn){
-            sessionStorage.autoRedirectPath = window.location.pathname;
+            sessionStorage.autoRedirectPath = getAppPathname();
             userManager.signinRedirect(); 
         }
         else if(loggedInMenu == "false" && isLoggedIn){
-            sessionStorage.autoRedirectPath = window.location.pathname;
+            sessionStorage.autoRedirectPath = getAppPathname();
             userManager.signoutRedirect();
         }
         else if(sessionStorage?.autoRedirectPath){
@@ -144,12 +145,12 @@ const MainNavigationContainer = ({ userManager, layoutLoaderData }) => {
             },
             onSignInClick: (event) => {
                 event.preventDefault();
-                sessionStorage.autoRedirectPath = window.location.pathname;
+                sessionStorage.autoRedirectPath = getAppPathname();
                 userManager.signinRedirect();
             },
             onSignOutClick: (event) => {
                 event.preventDefault();
-                sessionStorage.autoRedirectPath = window.location.pathname;
+                sessionStorage.autoRedirectPath = getAppPathname();
                 if (isLocalhost) 
                     Cookies.set('_loggedIn', 'false');
                 else

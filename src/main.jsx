@@ -9,16 +9,16 @@ import { ConsentProvider } from "@/utils/consentContext";
 import App from "@/App.jsx";
 
 // Helpers
-import { convertSearchParams, convertPath } from "@/helpers/UrlHelpers";
+import { convertSearchParams, convertPath, getAppPathname } from "@/helpers/UrlHelpers";
 
 // Stylesheets
 import "@/index.css";
 import "@kartverket/geonorge-web-components/index.css";
 
-var pathName = window.location.pathname;
+var pathName = getAppPathname();
 
 if (pathName !== "/login-oidc" && window.location.search !== convertSearchParams(window.location.search)) {
-    window.location.href = window.location.origin + convertSearchParams(window.location.search);
+    window.location.href = window.location.origin + import.meta.env.BASE_URL + convertSearchParams(window.location.search);
 } else if (window.location.pathname !== convertPath(window.location.pathname)) {
     window.location.href = window.location.origin + convertPath(window.location.pathname) + window.location.search;
 } else {

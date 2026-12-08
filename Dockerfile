@@ -10,7 +10,8 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc yarn install --frozen-lockf
 
 COPY . .
 
-RUN yarn build
+ARG BASE_PATH=
+RUN BASE_PATH=$BASE_PATH yarn build
 
 FROM nginx/nginx-unprivileged:1.31.9-alpine3.24 AS runtime
 USER root
