@@ -44,3 +44,8 @@ gn-shortcut-button {
     left: -10000px;
     z-index: 99;
 }
+
+/* På kartet ligger CRS-boksen nede til venstre, så cookie-knappen flyttes over den */
+body:has(#MapContainer) .cky-btn-revisit-wrapper {
+    bottom: 48px;
+}
