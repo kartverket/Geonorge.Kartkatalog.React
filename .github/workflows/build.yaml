@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       base_path:
-        description: 'Base path, f.eks. "/old". Tom = "/"'
+        description: 'Base path, f.eks. "/". Tom = "/old"'
         required: false
         default: ""
         type: string
@@ -25,7 +25,7 @@ env:
   ENV_SUFFIX: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
   DEPLOY_PATH: ${{ github.ref_name == 'main' && 'env/atkv3-prod/geonorge-kartkatalog/old-kartkatalog-frontend-version' || 'env/atkv3-dev/geonorge-kartkatalog/old-kartkatalog-frontend-version' }}
   # Prioritet: manuell input -> "/"
-  BASE_PATH: ${{ inputs.base_path || '/' }}
+  BASE_PATH: ${{ inputs.base_path || '/old' }}
 
 jobs:
   test:
