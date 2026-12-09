@@ -48,6 +48,16 @@ export const convertSearchParams = (url) => {
     return isOldUrlType ? encodeURI(convertedUrl) : encodeURI(url);
 }
 
+export const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Pathname relative to the app base path, e.g. "/old/kart" -> "/kart"
+export const getAppPathname = (pathname = window.location.pathname) => {
+    if (basePath && pathname.startsWith(basePath)) {
+        return pathname.slice(basePath.length) || '/';
+    }
+    return pathname;
+}
+
 export const convertPath = (urlPathname) => {
     urlPathname = urlPathname.replace("/search", "");
     const metadataOldUrlPathnameTypeRegex = /metadata\/uuid\/[a-z0-9-]*/is;

@@ -1,4 +1,5 @@
 name: ImageBuild
+run-name: "${{ github.ref_name }} - basepath: ${{ inputs.base_path || '/' }}"
 
 on:
   push:
@@ -6,8 +7,14 @@ on:
       - main
       - dev
     paths-ignore:
-      - '.github/agents/**'
+      - ".github/agents/**"
   workflow_dispatch:
+    inputs:
+      base_path:
+        description: 'Base path, f.eks. "/". Tom = "/old"'
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -17,6 +24,8 @@ env:
   NAME: kartverket/geonorge-kartkatalog-frontend
   ENV_SUFFIX: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
   DEPLOY_PATH: ${{ github.ref_name == 'main' && 'env/atkv3-prod/geonorge-kartkatalog/old-kartkatalog-frontend-version' || 'env/atkv3-dev/geonorge-kartkatalog/old-kartkatalog-frontend-version' }}
+  # Prioritet: manuell input -> "/"
+  BASE_PATH: ${{ inputs.base_path || '/old' }}
 
 jobs:
   test:
@@ -99,6 +108,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           push: true
+          build-args: |
+            BASE_PATH=${{ env.BASE_PATH }}
           secret-files: |
             npmrc=.npmrc.github-actions
 
@@ -126,40 +137,39 @@ jobs:
         with:
           image_url: ${{ env.DOCKER_REGISTRY }}/${{ env.NAME }}:${{ needs.build_image.outputs.short_tag }}
 
+  # deploy:
+  #   runs-on: ubuntu-latest
+  #   needs: [build_image, run-pharos]
+  #   name: Deploy
+  #   permissions:
+  #     contents: read
+  #     id-token: write
+  #   if: always() && needs.build_image.result == 'success' && needs.run-pharos.result != 'cancelled' && (github.ref_name == 'dev' || needs.run-pharos.result == 'success')
+  #   steps:
+  #     - uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05
+  #       id: octo-sts
+  #       with:
+  #         scope: kartverket/geonorge-apps
+  #         identity: kartkatalog-frontend
 
-  deploy:
-    runs-on: ubuntu-latest
-    needs: [build_image, run-pharos]
-    name: Deploy
-    permissions:
-      contents: read
-      id-token: write
-    if: always() && needs.build_image.result == 'success' && needs.run-pharos.result != 'cancelled' && (github.ref_name == 'dev' || needs.run-pharos.result == 'success')
-    steps:
-      - uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05
-        id: octo-sts
-        with:
-          scope: kartverket/geonorge-apps
-          identity: kartkatalog-frontend
+  #     - name: Checkout apps repository
+  #       uses: actions/checkout@v4
+  #       with:
+  #         repository: kartverket/geonorge-apps
+  #         ref: main
+  #         token: ${{ steps.octo-sts.outputs.token }}
 
-      - name: Checkout apps repository
-        uses: actions/checkout@v4
-        with:
-          repository: kartverket/geonorge-apps
-          ref: main
-          token: ${{ steps.octo-sts.outputs.token }}
+  #     - name: Git setup for deploy
+  #       run: |
+  #         git config --global user.email "${{ needs.build_image.outputs.commit_author_email }}"
+  #         git config --global user.name "${{ needs.build_image.outputs.commit_author_name }}"
 
-      - name: Git setup for deploy
-        run: |
-          git config --global user.email "${{ needs.build_image.outputs.commit_author_email }}"
-          git config --global user.name "${{ needs.build_image.outputs.commit_author_name }}"
-
-      - name: Update deployment
-        env:
-          COMMIT_MESSAGE: ${{ needs.build_image.outputs.commit_message }}
-          IMAGE: "${{ env.DOCKER_REGISTRY }}/${{ env.NAME }}:${{ needs.build_image.outputs.short_tag }}"
-        run: |
-          echo "\"${IMAGE}\"" > "${{ env.DEPLOY_PATH }}"
-          git add .
-          git commit -m "$COMMIT_MESSAGE"
-          git push
+  #     - name: Update deployment
+  #       env:
+  #         COMMIT_MESSAGE: ${{ needs.build_image.outputs.commit_message }}
+  #         IMAGE: "${{ env.DOCKER_REGISTRY }}/${{ env.NAME }}:${{ needs.build_image.outputs.short_tag }}"
+  #       run: |
+  #         echo "\"${IMAGE}\"" > "${{ env.DEPLOY_PATH }}"
+  #         git add .
+  #         git commit -m "$COMMIT_MESSAGE"
+  #         git push
